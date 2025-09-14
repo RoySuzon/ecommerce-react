@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import ProductTabs from './ProductTabs';
+import ProductImageGallery from './productImageGalery';
 
 const ProductDetails = ({ product }) => {
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
@@ -20,17 +21,17 @@ const ProductDetails = ({ product }) => {
   const uniqueStorages = [...new Set(product.variants.map(v => v.storage))];
 
   const handleVariantChange = (color, storage) => {
-    let newColor = color ?? selectedColor;
-    let newStorage = storage ?? selectedStorage;
+    const newColor = color || selectedColor;
 
-    let foundVariant = product.variants.find(
+    const availableStorages = product.variants
+      .filter(v => v.color === newColor)
+      .map(v => v.storage);
+
+    const newStorage = storage || availableStorages[0];
+
+    const foundVariant = product.variants.find(
       v => v.color === newColor && v.storage === newStorage
     );
-
-    // Fallback logic if the combination doesn't exist
-    if (!foundVariant) {
-      foundVariant = product.variants.find(v => v.color === newColor) || product.variants.find(v => v.storage === newStorage);
-    }
 
     if (foundVariant) {
       setSelectedVariant(foundVariant);
@@ -55,10 +56,8 @@ const ProductDetails = ({ product }) => {
       <div className="bg-white p-6 rounded-3xl shadow-lg mb-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Image Gallery */}
-          <div className="flex flex-col items-center">
-             <img id="main-product-image" src={selectedVariant.images[0] || 'https://placehold.co/400'} alt={product.name}
-                className="w-full h-auto max-w-sm rounded-2xl shadow-md transition-transform duration-300 transform hover:scale-105" />
-          </div>
+
+          <ProductImageGallery product={product} selectedVariant={selectedVariant}></ProductImageGallery>
 
           {/* Product Info */}
           <div className="flex flex-col">
@@ -72,14 +71,14 @@ const ProductDetails = ({ product }) => {
             </p>
 
             <div className="my-4 space-y-1">
-               <p className="text-gray-600 text-sm">
-                  <span className="font-semibold text-gray-800">Availability: </span>
-                  <span className="text-green-600 font-medium">{product.availability.status}</span>
-               </p>
-               <p className="text-gray-600 text-sm">
-                  <span className="font-semibold text-gray-800">Code: </span>
-                  {product.productCode}
-               </p>
+              <p className="text-gray-600 text-sm">
+                <span className="font-semibold text-gray-800">Availability: </span>
+                <span className="text-green-600 font-medium">{product.availability.status}</span>
+              </p>
+              <p className="text-gray-600 text-sm">
+                <span className="font-semibold text-gray-800">Code: </span>
+                {product.productCode}
+              </p>
             </div>
 
             {/* Color Selection */}
@@ -95,7 +94,7 @@ const ProductDetails = ({ product }) => {
               </div>
             </div>
 
-             {/* Storage Selection */}
+            {/* Storage Selection */}
             <div className="mb-6">
               <p className="font-semibold text-gray-800 mb-2">Storage:</p>
               <div className="flex flex-wrap gap-2">
@@ -110,14 +109,14 @@ const ProductDetails = ({ product }) => {
 
             {/* Quantity and Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center gap-4 mb-6">
-                <button
-                    className="w-full sm:w-auto flex-1 bg-orange-500 text-white font-semibold py-3 px-6 rounded-full text-lg hover:bg-orange-600 transition-colors duration-200 shadow-md">
-                    Shop Now
-                </button>
-                <button
-                    className="w-full sm:w-auto flex-1 bg-blue-500 text-white font-semibold py-3 px-6 rounded-full text-lg hover:bg-blue-600 transition-colors duration-200 shadow-md">
-                    Add To Cart
-                </button>
+              <button
+                className="w-full sm:w-auto flex-1 bg-orange-500 text-white font-semibold py-3 px-6 rounded-full text-lg hover:bg-orange-600 transition-colors duration-200 shadow-md">
+                Shop Now
+              </button>
+              <button
+                className="w-full sm:w-auto flex-1 bg-blue-500 text-white font-semibold py-3 px-6 rounded-full text-lg hover:bg-blue-600 transition-colors duration-200 shadow-md">
+                Add To Cart
+              </button>
             </div>
           </div>
         </div>

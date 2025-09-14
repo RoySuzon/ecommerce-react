@@ -35,7 +35,7 @@ function App() {
   }, []);
 
   const handleProductChange = (productId) => {
-    const product = products.find(p => p.id === productId);
+    const product = products.find(p => p.id.toString() === productId.toString());
     setSelectedProduct(product);
   };
 
